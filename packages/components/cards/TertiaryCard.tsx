@@ -53,7 +53,7 @@ export const TertiaryCard: React.FC<{
             borderRadius,
             paddingVertical,
             paddingHorizontal,
-            opacity: disabled ? 0.5 : undefined,
+            opacity: disabled ? 0.5 : 1,
             alignItems: "center",
             justifyContent: "center",
           }}
