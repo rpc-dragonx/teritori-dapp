@@ -22,11 +22,17 @@ spec:
       containers:
       - name: teritori-dapp-backend
         image: YOUR_REGISTRY/teritori/teritori-dapp-backend:BACKEND_COMMIT
+        env:
+        - name: DB_PATH
+          value: "/data/teritori-index.sqlite"
         securityContext:
           allowPrivilegeEscalation: false
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 9090
+        volumeMounts:
+          - mountPath: /data
+            name: teritor-indexer-storage
       dnsConfig:
         options:
         - name: ndots
@@ -35,6 +41,10 @@ spec:
         runAsUser: 1000
         runAsGroup: 3000
         fsGroup: 2000
+      volumes:
+      - name: teritor-indexer-storage
+        persistentVolumeClaim:
+          claimName: teritori-indexer-pvc
 ---
 apiVersion: v1
 kind: Service
