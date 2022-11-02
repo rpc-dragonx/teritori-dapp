@@ -1,8 +1,10 @@
 import React, { ComponentType } from "react";
-import { Modal, Pressable, View } from "react-native";
+import { Modal, Pressable, View, ViewStyle, ScrollView } from "react-native";
+import { TouchableOpacity } from "react-native-gesture-handler";
 
+import chevronLeft from "../../../assets/icons/chevron-left.svg";
 import closeSVG from "../../../assets/icons/close.svg";
-import { neutral77 } from "../../utils/style/colors";
+import { neutral77, neutral22 } from "../../utils/style/colors";
 import { fontSemibold14 } from "../../utils/style/fonts";
 import { layout } from "../../utils/style/layout";
 import { modalMarginPadding } from "../../utils/style/modals";
@@ -18,6 +20,7 @@ import { SpacerColumn } from "../spacer";
 export const ModalBase: React.FC<{
   label?: string;
   onClose?: () => void;
+  onBackPress?: () => void;
   width?: number;
   visible?: boolean;
   Header?: ComponentType;
@@ -25,6 +28,9 @@ export const ModalBase: React.FC<{
   children?: JSX.Element | JSX.Element[];
   hideMainSeparator?: boolean;
   description?: string;
+  scrollable?: boolean;
+  contentStyle?: ViewStyle;
+  containerStyle?: ViewStyle;
 }> = ({
   label,
   visible,
@@ -35,6 +41,10 @@ export const ModalBase: React.FC<{
   Header,
   hideMainSeparator,
   description,
+  scrollable,
+  contentStyle,
+  containerStyle,
+  onBackPress,
 }) => {
   return (
     <Modal
@@ -45,21 +55,42 @@ export const ModalBase: React.FC<{
       onRequestClose={onClose}
     >
       {/*------ Modal background */}
-      <View
-        style={{
-          width: "100%",
-          height: "100%",
-          backgroundColor: "rgba(0, 0, 0, .8)",
-        }}
+      <ScrollView
+        scrollEnabled={scrollable}
+        style={[
+          {
+            height: "100%",
+            width: "100%",
+            backgroundColor: "rgba(0, 0, 0, .8)",
+          },
+          containerStyle,
+        ]}
+        contentContainerStyle={[
+          {
+            alignItems: "center",
+            justifyContent: "center",
+          },
+          scrollable
+            ? {
+                marginVertical: 20,
+              }
+            : {
+                height: "100%",
+                width: "100%",
+              },
+        ]}
       >
         {/*------ Modal main container */}
         <TertiaryBox
           width={width}
           style={{ margin: "auto" }}
-          mainContainerStyle={{
-            alignItems: "flex-start",
-            backgroundColor: "#000000",
-          }}
+          mainContainerStyle={[
+            {
+              alignItems: "flex-start",
+              backgroundColor: "#000000",
+            },
+            contentStyle,
+          ]}
         >
           {/*------ Modal header */}
           <View
@@ -70,29 +101,48 @@ export const ModalBase: React.FC<{
               padding: modalMarginPadding,
             }}
           >
-            {(label || description) && (
-              <View style={{ flex: 1 }}>
-                {label && (
-                  <BrandText style={{ color: "white", lineHeight: 24 }}>
-                    {label}
-                  </BrandText>
-                )}
-
-                {description && (
-                  <>
-                    <SpacerColumn size={1} />
-                    <BrandText
-                      style={[
-                        fontSemibold14,
-                        { color: neutral77, width: "100%", lineHeight: 20 },
-                      ]}
-                    >
-                      {description}
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              {onBackPress && (
+                <TouchableOpacity
+                  activeOpacity={0.9}
+                  style={{
+                    height: 32,
+                    width: 32,
+                    backgroundColor: neutral22,
+                    borderRadius: 20,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    marginRight: 12,
+                  }}
+                  onPress={onBackPress}
+                >
+                  <SVG source={chevronLeft} height={12} width={12} />
+                </TouchableOpacity>
+              )}
+              {(label || description) && (
+                <View style={{ flex: 1 }}>
+                  {label && (
+                    <BrandText style={{ color: "white", lineHeight: 24 }}>
+                      {label}
                     </BrandText>
-                  </>
-                )}
-              </View>
-            )}
+                  )}
+
+                  {description && (
+                    <>
+                      <SpacerColumn size={1} />
+                      <BrandText
+                        style={[
+                          fontSemibold14,
+                          { color: neutral77, width: "100%", lineHeight: 20 },
+                        ]}
+                      >
+                        {description}
+                      </BrandText>
+                    </>
+                  )}
+                </View>
+              )}
+            </View>
 
             {Header && <Header />}
 
@@ -124,7 +174,7 @@ export const ModalBase: React.FC<{
           {/*------- Modal bottom content */}
           {childrenBottom}
         </TertiaryBox>
-      </View>
+      </ScrollView>
     </Modal>
   );
 };
