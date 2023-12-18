@@ -150,10 +150,6 @@ export const FeedPostDefaultView: FC<{
       tinyAddress(authorAddress) ||
       DEFAULT_USERNAME;
 
-    if (post.category === PostCategory.Article) {
-      return `Article by ${authorDisplayName}`;
-    }
-
     if (post?.parentPostIdentifier) {
       return `Comment by ${authorDisplayName}`;
     }
@@ -324,6 +320,7 @@ export const FeedPostDefaultView: FC<{
       )}
 
       <CreateShortPostModal
+        label="Create a Comment"
         isVisible={isCreateModalVisible}
         onClose={() => setCreateModalVisible(false)}
         onSubmitSuccess={() => {
